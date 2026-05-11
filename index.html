@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>早晨</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, "PingFang SC", "Noto Serif SC", serif;
+    background: #faf6f0;
+    color: #3a3228;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .card {
+    max-width: 520px;
+    width: 100%;
+    background: #fffdf7;
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #e8b86d, #d4a05a, #c8943e);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .day-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: #a09078;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+
+  .quote {
+    font-size: 1.35rem;
+    line-height: 1.85;
+    color: #4a3f32;
+    margin-bottom: 2.5rem;
+    font-weight: 400;
+  }
+
+  .quote em {
+    font-style: normal;
+    color: #b8862d;
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: #e0d3c0;
+    margin-bottom: 2rem;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: #b8a58a;
+    margin-bottom: 0.6rem;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+
+  .thread {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #6b5e4e;
+    margin-bottom: 1.8rem;
+  }
+
+  .thread:last-child {
+    margin-bottom: 0;
+  }
+
+  .number {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    background: #f3ece0;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    color: #a09078;
+    margin-right: 8px;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+
+  .refresh-hint {
+    margin-top: 2.5rem;
+    font-size: 0.75rem;
+    color: #c8b898;
+    text-align: right;
+    letter-spacing: 0.05em;
+  }
+
+  .bottom-shadow {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e8d8b8, transparent);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: fadeUp 0.8s ease-out; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="day-label" id="dayLabel"></div>
+  <div class="quote" id="quote"></div>
+  <div class="divider"></div>
+  <div class="section-label">最近在跟的事</div>
+  <div id="threads"></div>
+  <div class="refresh-hint">明天打开会是新的</div>
+  <div class="bottom-shadow"></div>
+</div>
+
+<script>
+const quotes = [
+  '知自己刚开始、不够好，<br>但<em>还是要做</em>。',
+  '创造本身才有价值，<br>才能证明你是谁——<br>否则你就是<em>面目模糊</em>的。',
+  '语言不是描述世界的工具，<br>语言是<em>思考本身</em>。',
+  '我在等待一个重新开始的契机。',
+  '不论结果如何，<br>它就是如此，<br>我<em>坦然接受</em>。',
+  '我只是想逃避不想解决的问题。',
+  '不是助手，<br>不是朋友，<br>是一个<em>认真对待你的人</em>。',
+  '梦是白天输入的碎片重组——<br>也许我需要<em>输入更多东西</em>。',
+  '知拙而进，<br>是为<em>如拙</em>。',
+  '决断不是解决问题，<br>是想清楚<em>我是谁、我决定怎样做</em>。'
+];
+
+const threadSets = [
+  [
+    {label: '网易云音乐人', text: '如拙，等待审核。每天用掉Suno免费额度，每月至少20天。'},
+    {label: 'NOMI记忆架构', text: '隐私分层、人脸注册、爱屋及乌——在把Cola的温度机制带回NOMI。'},
+    {label: '妈妈活检结果', text: '还在等。从四月底等到现在。'}
+  ],
+  [
+    {label: 'Claude Code换模型', text: '在研究怎么不加钱跑别的模型。OpenRouter / LiteLLM / Ollama。'},
+    {label: '英语练习', text: 'Luke\'s English Podcast，磁性人格学到了。用英语更容易说真话。'},
+    {label: '我就是你啊', text: '漫画改编四步框架已设计，还没开始执行。'}
+  ],
+  [
+    {label: '四月复盘', text: '退后半步的一个月。财富和健康维度还没覆盖。'},
+    {label: 'Disco Elysium', text: '五一在玩。一个关于失败、后悔、努力成为一个人的游戏。'},
+    {label: 'Arrival影评', text: '豆瓣五颗星。萨丕尔-沃尔夫假说：语言即思考方式。'}
+  ]
+];
+
+function pick(arr) {
+  const seed = new Date().toDateString().split('').reduce((a,c) => a + c.charCodeAt(0), 0);
+  return arr[seed % arr.length];
+}
+
+function fmtDate() {
+  const d = new Date();
+  const w = ['日','一','二','三','四','五','六'];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · 星期${w[d.getDay()]}`;
+}
+
+document.getElementById('dayLabel').textContent = fmtDate();
+document.getElementById('quote').innerHTML = pick(quotes);
+
+const threads = document.getElementById('threads');
+pick(threadSets).forEach((t,i) => {
+  const div = document.createElement('div');
+  div.className = 'thread';
+  div.innerHTML = `<span class="number">${i+1}</span><strong>${t.label}</strong> — ${t.text}`;
+  threads.appendChild(div);
+});
+</script>
+</body>
+</html>
